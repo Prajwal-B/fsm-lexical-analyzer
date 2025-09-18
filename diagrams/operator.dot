@@ -1,0 +1,79 @@
+// diagrams/operator.dot - DFA for operator matching with longest-match
+// Generate PNG with: dot -Tpng diagrams/operator.dot -o diagrams/operator.png
+
+digraph OperatorDFA {
+    rankdir=LR;
+    
+    // Node styling
+    node [shape=circle];
+    
+    // Accept states (double circles) 
+    node [shape=doublecircle];
+    ASSIGN [label="="];
+    EQ [label="=="];
+    NOT [label="!"];
+    NEQ [label="!="];
+    LT [label="<"];
+    LTE [label="<="];
+    GT [label=">"];
+    GTE [label=">="];
+    PLUS [label="+"];
+    INC [label="++"];
+    PLUS_ASSIGN [label="+="];
+    MINUS [label="-"];
+    DEC [label="--"];
+    MINUS_ASSIGN [label="-="];
+    MUL [label="*"];
+    MUL_ASSIGN [label="*="];
+    DIV [label="/"];
+    DIV_ASSIGN [label="/="];
+    AND [label="&&"];
+    OR [label="||"];
+    
+    // Regular states
+    node [shape=circle];
+    START [label="START"];
+    S_AMP [label="&"];
+    S_PIPE [label="|"];
+    
+    // Transitions from START
+    START -> ASSIGN [label="="];
+    START -> NOT [label="!"];
+    START -> LT [label="<"];
+    START -> GT [label=">"];
+    START -> PLUS [label="+"];
+    START -> MINUS [label="-"];
+    START -> MUL [label="*"];
+    START -> DIV [label="/"];
+    START -> S_AMP [label="&"];
+    START -> S_PIPE [label="|"];
+    
+    // Two-character operators
+    ASSIGN -> EQ [label="="];
+    NOT -> NEQ [label="="];
+    LT -> LTE [label="="];
+    GT -> GTE [label="="];
+    PLUS -> INC [label="+"];
+    PLUS -> PLUS_ASSIGN [label="="];
+    MINUS -> DEC [label="-"];
+    MINUS -> MINUS_ASSIGN [label="="];
+    MUL -> MUL_ASSIGN [label="="];
+    DIV -> DIV_ASSIGN [label="="];
+    S_AMP -> AND [label="&"];
+    S_PIPE -> OR [label="|"];
+    
+    // Styling for better visibility
+    START [style=bold];
+    
+    // Legend
+    subgraph cluster_legend {
+        label="Operator Precedence";
+        style=dashed;
+        
+        leg1 [shape=circle, label="Partial"];
+        leg2 [shape=doublecircle, label="Complete"];
+        leg1 -> leg2 [label="extend"];
+        
+        note [shape=plaintext, label="Longest match:\n== beats =\n+= beats +"];
+    }
+}

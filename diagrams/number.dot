@@ -1,0 +1,61 @@
+// diagrams/number.dot - DFA for numeric literals (integers and floats)
+// Generate PNG with: dot -Tpng diagrams/number.dot -o diagrams/number.png
+
+digraph NumberDFA {
+    rankdir=LR;
+    
+    // Node styling
+    node [shape=circle];
+    
+    // Accept states (double circles)
+    node [shape=doublecircle];
+    S_INT [label="INT"];
+    S_FLOAT [label="FLOAT"];
+    S_FLOAT_EXP [label="FLOAT_EXP"];
+    
+    // Regular states
+    node [shape=circle];
+    START [label="START"];
+    S_DIGITS [label="DIGITS"];
+    S_DOT [label="DOT"];
+    S_FRAC [label="FRAC"];
+    S_E [label="E"];
+    S_E_SIGN [label="E_SIGN"];
+    S_DOT_ONLY [label="DOT_ONLY"];
+    
+    // Transitions
+    START -> S_DIGITS [label="digit"];
+    START -> S_DOT_ONLY [label="."];
+    
+    S_DIGITS -> S_DIGITS [label="digit"];
+    S_DIGITS -> S_DOT [label="."];
+    S_DIGITS -> S_E [label="e,E"];
+    S_DIGITS -> S_INT [label="other"];
+    
+    S_DOT -> S_FRAC [label="digit"];
+    S_DOT -> S_FLOAT [label="other"];
+    
+    S_DOT_ONLY -> S_FRAC [label="digit"];
+    
+    S_FRAC -> S_FRAC [label="digit"];
+    S_FRAC -> S_E [label="e,E"];
+    S_FRAC -> S_FLOAT [label="other"];
+    
+    S_E -> S_E_SIGN [label="+,-"];
+    S_E -> S_FLOAT_EXP [label="digit"];
+    
+    S_E_SIGN -> S_FLOAT_EXP [label="digit"];
+    
+    S_FLOAT_EXP -> S_FLOAT_EXP [label="digit"];
+    S_FLOAT_EXP -> S_FLOAT [label="other"];
+    
+    // Legend
+    subgraph cluster_legend {
+        label="Legend";
+        style=dashed;
+        
+        leg1 [shape=circle, label="State"];
+        leg2 [shape=doublecircle, label="Accept"];
+        leg1 -> leg2 [label="transition"];
+    }
+}
